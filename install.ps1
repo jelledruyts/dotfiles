@@ -178,6 +178,7 @@ function Add-StartupApps {
 
     foreach ($startupApp in $StartupApps) {
         $executablePath = $startupApp.command.replace('~', $HOME)
+        $executablePath = $startupApp.command.replace('./', $PSScriptRoot + '/')
         Add-StartupShortcut -ExecutablePath $executablePath -ShortcutName $startupApp.name
     }
 }

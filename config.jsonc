@@ -130,8 +130,8 @@
     ],
     "startup": [
         {
-            "name": "AutoHotkey",
-            "command": "~/OneDrive/Tools/AutoHotkey/AutoHotkeyU32.exe"
+            "name": "PSTray",
+            "command": "./files/PSTray.bat"
         }
     ],
     "powershell": [
