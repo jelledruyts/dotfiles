@@ -7,6 +7,7 @@
     Hotkeys:
         Win+V          Paste clipboard as plain text (strips formatting)
         Win+Shift+D    Type today's date as YYYY-MM-DD
+        Win+Shift+E    Type email address
         Win+Shift+B    Toggle "keep awake" (prevents sleep and display-off)
 
     To add a hotkey: add a line to the "HOTKEY DEFINITIONS" section in the C# code below.
@@ -117,6 +118,8 @@ namespace PSTray
             hotkeys.Add(new Hotkey(Mods.Win, Keys.V, "Paste as plain text", true, PastePlainText));
             hotkeys.Add(new Hotkey(Mods.Win | Mods.Shift, Keys.D, "Type today's date (YYYY-MM-DD)", true,
                 delegate { TypeText(DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)); }));
+            hotkeys.Add(new Hotkey(Mods.Win | Mods.Shift, Keys.E, "Type email address", true,
+                delegate { TypeText("jelle.druyts@outlook.com"); }));
             hotkeys.Add(new Hotkey(Mods.Win | Mods.Shift, Keys.B, "Toggle keep awake", false, ToggleKeepAwake));
             // ===============================================================================
 
@@ -221,19 +224,26 @@ namespace PSTray
 
         private void PastePlainText()
         {
-            string text = null;
-            for (int i = 0; i < 10 && text == null; i++)
-            {
-                try { text = Clipboard.ContainsText() ? Clipboard.GetText(TextDataFormat.UnicodeText) : ""; }
-                catch (ExternalException) { Thread.Sleep(50); } // clipboard temporarily locked by another app
-            }
-            if (string.IsNullOrEmpty(text)) return;
-
+            bool clipboardUpdated = false;
             for (int i = 0; i < 10; i++)
             {
-                try { Clipboard.SetText(text, TextDataFormat.UnicodeText); break; }
+                try
+                {
+                    using (var textBox = new TextBox())
+                    {
+                        textBox.Paste();
+                        if (textBox.TextLength == 0) return;
+                        textBox.SelectAll();
+                        textBox.Copy();
+                    }
+                    clipboardUpdated = true;
+                    break;
+                }
                 catch (ExternalException) { Thread.Sleep(50); }
             }
+            if (!clipboardUpdated) return;
+
+            // Send Ctrl down, V down, V up, Ctrl up so the target app receives a Ctrl+V paste.
             SendKeys_(new[] { Key(0x11, false), Key((ushort)Keys.V, false), Key((ushort)Keys.V, true), Key(0x11, true) });
         }
 
