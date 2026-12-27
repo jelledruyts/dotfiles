@@ -134,6 +134,9 @@ namespace PSTray
             menu.Items.Add("Exit", null, delegate { ExitThread(); });
 
             tray = new NotifyIcon { Icon = normalIcon, Text = "PSTray", ContextMenuStrip = menu, Visible = true };
+            tray.MouseClick += delegate(object sender, MouseEventArgs e) {
+                if (e.Button == MouseButtons.Left) ToggleKeepAwake();
+            };
             tray.DoubleClick += delegate { ShowHotkeys(); };
 
             hookProc = HookCallback;
